@@ -1,13 +1,13 @@
-defmodule UploadKit.Storage.Url do
+defmodule Shrinex.Storage.Url do
   @moduledoc """
   Read-only storage for files served by another host (e.g. a legacy Rails/Shrine app).
 
   Options: `:base_url` (required). Only `url/3` and `exists?/2` are meaningful.
   """
 
-  @behaviour UploadKit.Storage
+  @behaviour Shrinex.Storage
 
-  alias UploadKit.Id
+  alias Shrinex.Id
 
   @impl true
   def upload(_config, _source, _id), do: {:error, :read_only}

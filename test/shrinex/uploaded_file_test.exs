@@ -1,7 +1,7 @@
-defmodule UploadKit.UploadedFileTest do
+defmodule Shrinex.UploadedFileTest do
   use ExUnit.Case, async: true
 
-  alias UploadKit.UploadedFile
+  alias Shrinex.UploadedFile
 
   @shrine_data %{
     "id" => "campaign--1.webp",

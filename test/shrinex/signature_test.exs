@@ -1,7 +1,7 @@
-defmodule UploadKit.SignatureTest do
+defmodule Shrinex.SignatureTest do
   use ExUnit.Case, async: true
 
-  alias UploadKit.Signature
+  alias Shrinex.Signature
 
   test "detects common types from headers" do
     assert Signature.from_header(<<0xFF, 0xD8, 0xFF, 0xE0>>) == :jpeg

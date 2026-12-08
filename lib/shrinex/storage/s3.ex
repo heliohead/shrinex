@@ -1,10 +1,10 @@
-defmodule UploadKit.Storage.S3 do
+defmodule Shrinex.Storage.S3 do
   @moduledoc """
   S3-compatible storage (DigitalOcean Spaces by default) signed with Req's `aws_sigv4`.
 
   Options:
     * `:bucket`, `:region`, `:access_key_id`, `:secret_access_key` (required)
-    * `:prefix` — key prefix isolating an app inside a shared bucket (e.g. `"som_da_loja/store"`)
+    * `:prefix` — key prefix isolating an app inside a shared bucket (e.g. `"my_app/store"`)
     * `:endpoint` — defaults to `"https://{bucket}.{region}.digitaloceanspaces.com"`
     * `:url_expires_in` — presigned URL lifetime in seconds (default 3600)
     * `:max_download` — byte cap for `download/3` (default 100 MB)
@@ -13,9 +13,9 @@ defmodule UploadKit.Storage.S3 do
   Objects are private; `url/3` returns a presigned GET URL, which supports HTTP Range.
   """
 
-  @behaviour UploadKit.Storage
+  @behaviour Shrinex.Storage
 
-  alias UploadKit.Id
+  alias Shrinex.Id
 
   @impl true
   def upload(config, source, id) do
@@ -85,11 +85,11 @@ defmodule UploadKit.Storage.S3 do
   end
 
   defp write_chunk({:data, data}, {req, %{status: 200} = resp}, device, max) do
-    written = Req.Response.get_private(resp, :upload_kit_bytes, 0) + byte_size(data)
+    written = Req.Response.get_private(resp, :shrinex_bytes, 0) + byte_size(data)
 
     if written <= max do
       IO.binwrite(device, data)
-      {:cont, {req, Req.Response.put_private(resp, :upload_kit_bytes, written)}}
+      {:cont, {req, Req.Response.put_private(resp, :shrinex_bytes, written)}}
     else
       {:halt, {req, %{resp | status: 413}}}
     end

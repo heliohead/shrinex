@@ -1,4 +1,4 @@
-defmodule UploadKit.Signature do
+defmodule Shrinex.Signature do
   @moduledoc "Magic-byte file type detection. Detects container type only; it does not prove the file is valid."
 
   @read_bytes 16

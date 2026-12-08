@@ -1,8 +1,8 @@
-defmodule UploadKitTest do
+defmodule ShrinexTest do
   use ExUnit.Case, async: true
 
-  alias UploadKit.Storage.{FileSystem, S3}
-  alias UploadKit.UploadedFile
+  alias Shrinex.Storage.{FileSystem, S3}
+  alias Shrinex.UploadedFile
 
   @moduletag :tmp_dir
 
@@ -13,7 +13,7 @@ defmodule UploadKitTest do
     s3 = [
       bucket: "shared",
       region: "nyc3",
-      prefix: "som_da_loja/store",
+      prefix: "my_app/store",
       access_key_id: "key",
       secret_access_key: "secret",
       req_options: [plug: {Req.Test, __MODULE__}, retry: false]
@@ -32,13 +32,13 @@ defmodule UploadKitTest do
     storages: storages
   } do
     assert {:ok, file} =
-             UploadKit.upload(storages, source, "cache", prefix: "jingle", filename: "Song.mp3")
+             Shrinex.upload(storages, source, "cache", prefix: "jingle", filename: "Song.mp3")
 
     assert file.storage == "cache"
     assert file.id =~ ~r/^jingle--.+\.mp3$/
     assert file.metadata == %{"filename" => "Song.mp3", "size" => 7, "mime_type" => "audio/mpeg"}
-    assert UploadKit.url(storages, file) == "/uploads/" <> file.id
-    assert :ok = UploadKit.delete(storages, file)
+    assert Shrinex.url(storages, file) == "/uploads/" <> file.id
+    assert :ok = Shrinex.delete(storages, file)
   end
 
   test "promotes cache to S3 with derivatives under the prefix", %{
@@ -53,22 +53,22 @@ defmodule UploadKitTest do
       Plug.Conn.send_resp(conn, 200, "")
     end)
 
-    {:ok, file} = UploadKit.upload(storages, source, "cache", prefix: "track")
-    {:ok, preview} = UploadKit.upload(storages, source, "cache", prefix: "track-preview")
+    {:ok, file} = Shrinex.upload(storages, source, "cache", prefix: "track")
+    {:ok, preview} = Shrinex.upload(storages, source, "cache", prefix: "track-preview")
     file = UploadedFile.put_derivative(file, :preview, preview)
 
-    assert {:ok, promoted} = UploadKit.promote(storages, file, "store")
+    assert {:ok, promoted} = Shrinex.promote(storages, file, "store")
     assert promoted.storage == "store"
     assert UploadedFile.derivative(promoted, :preview).storage == "store"
 
     assert_received {:s3, "PUT", path, "ID3fake"}
-    assert path == "/som_da_loja/store/" <> file.id
+    assert path == "/my_app/store/" <> file.id
     assert_received {:s3, "PUT", _, "ID3fake"}
     refute File.exists?(Path.join([Path.dirname(source), "cache", file.id]))
 
-    url = URI.parse(UploadKit.url(storages, promoted))
+    url = URI.parse(Shrinex.url(storages, promoted))
     assert url.host == "shared.nyc3.digitaloceanspaces.com"
-    assert url.path == "/som_da_loja/store/" <> file.id
+    assert url.path == "/my_app/store/" <> file.id
     assert URI.decode_query(url.query)["X-Amz-Expires"] == "3600"
   end
 

@@ -1,4 +1,4 @@
-defmodule UploadKit.UploadedFile do
+defmodule Shrinex.UploadedFile do
   @moduledoc """
   Shrine's uploaded file data: `{id, storage, metadata, derivatives}`.
 

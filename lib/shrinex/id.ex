@@ -1,4 +1,4 @@
-defmodule UploadKit.Id do
+defmodule Shrinex.Id do
   @moduledoc "Generates and validates storage ids (object keys relative to a storage)."
 
   @segment ~r/^[A-Za-z0-9][A-Za-z0-9._-]*$/

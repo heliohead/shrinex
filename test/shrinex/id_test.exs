@@ -1,7 +1,7 @@
-defmodule UploadKit.IdTest do
+defmodule Shrinex.IdTest do
   use ExUnit.Case, async: true
 
-  alias UploadKit.Id
+  alias Shrinex.Id
 
   test "generates prefixed uuid ids keeping a safe extension" do
     assert Id.generate("jingle", "/tmp/Song.MP3") =~ ~r/^jingle--[0-9a-f-]{36}\.mp3$/

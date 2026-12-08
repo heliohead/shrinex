@@ -1,23 +1,23 @@
-defmodule UploadKit do
+defmodule Shrinex do
   @moduledoc """
   Shrine-style uploads for Phoenix apps.
 
   Files are stored in named storages (`"cache"`, `"store"`, `"local"`...) and
-  persisted as an `UploadKit.UploadedFile` using Shrine's data format:
+  persisted as an `Shrinex.UploadedFile` using Shrine's data format:
   `%{id, storage, metadata, derivatives}`.
 
       defmodule MyApp.Uploads do
-        use UploadKit, otp_app: :my_app
+        use Shrinex, otp_app: :my_app
       end
 
       config :my_app, MyApp.Uploads,
         storages: %{
-          "cache" => {UploadKit.Storage.FileSystem, directory: "var/uploads", url_prefix: "/uploads"},
-          "store" => {UploadKit.Storage.S3, bucket: "b", region: "nyc3", prefix: "my_app/store", ...}
+          "cache" => {Shrinex.Storage.FileSystem, directory: "var/uploads", url_prefix: "/uploads"},
+          "store" => {Shrinex.Storage.S3, bucket: "b", region: "nyc3", prefix: "my_app/store", ...}
         }
   """
 
-  alias UploadKit.UploadedFile
+  alias Shrinex.UploadedFile
 
   defmacro __using__(opts) do
     otp_app = Keyword.fetch!(opts, :otp_app)
@@ -25,22 +25,22 @@ defmodule UploadKit do
     quote do
       def storages, do: Application.fetch_env!(unquote(otp_app), __MODULE__)[:storages]
 
-      def upload(path, storage, opts \\ []), do: UploadKit.upload(storages(), path, storage, opts)
-      def promote(file, to \\ "store"), do: UploadKit.promote(storages(), file, to)
-      def url(file, opts \\ []), do: UploadKit.url(storages(), file, opts)
+      def upload(path, storage, opts \\ []), do: Shrinex.upload(storages(), path, storage, opts)
+      def promote(file, to \\ "store"), do: Shrinex.promote(storages(), file, to)
+      def url(file, opts \\ []), do: Shrinex.url(storages(), file, opts)
 
       def derivative_url(file, name, opts \\ []),
-        do: UploadKit.derivative_url(storages(), file, name, opts)
+        do: Shrinex.derivative_url(storages(), file, name, opts)
 
-      def download(file, destination), do: UploadKit.download(storages(), file, destination)
-      def delete(file), do: UploadKit.delete(storages(), file)
+      def download(file, destination), do: Shrinex.download(storages(), file, destination)
+      def delete(file), do: Shrinex.delete(storages(), file)
     end
   end
 
   def upload(storages, path, storage, opts \\ []) do
     id =
       Keyword.get_lazy(opts, :id, fn ->
-        UploadKit.Id.generate(Keyword.get(opts, :prefix), path)
+        Shrinex.Id.generate(Keyword.get(opts, :prefix), path)
       end)
 
     {adapter, config} = fetch_storage!(storages, storage)
@@ -89,7 +89,7 @@ defmodule UploadKit do
   end
 
   defp copy(storages, %UploadedFile{} = file, to) do
-    tmp = Path.join(System.tmp_dir!(), "upload_kit-" <> Ecto.UUID.generate())
+    tmp = Path.join(System.tmp_dir!(), "shrinex-" <> Ecto.UUID.generate())
 
     try do
       with :ok <- download(storages, file, tmp),

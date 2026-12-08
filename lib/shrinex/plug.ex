@@ -1,15 +1,15 @@
-defmodule UploadKit.Plug do
+defmodule Shrinex.Plug do
   @moduledoc """
-  Serves a `UploadKit.Storage.FileSystem` directory.
+  Serves a `Shrinex.Storage.FileSystem` directory.
 
-      plug UploadKit.Plug, at: "/uploads", storage: {MyApp.Uploads, "cache"}
+      plug Shrinex.Plug, at: "/uploads", storage: {MyApp.Uploads, "cache"}
 
-  Unlike a bare `Plug.Static`, ids are validated by `UploadKit.Id` before touching disk.
+  Unlike a bare `Plug.Static`, ids are validated by `Shrinex.Id` before touching disk.
   """
 
   @behaviour Plug
 
-  alias UploadKit.Id
+  alias Shrinex.Id
 
   @impl true
   def init(opts), do: Keyword.validate!(opts, [:at, :storage, only: nil])
@@ -34,13 +34,13 @@ defmodule UploadKit.Plug do
 
   defp serve(conn, id, opts) do
     {uploads, storage} = opts[:storage]
-    {UploadKit.Storage.FileSystem, config} = Map.fetch!(uploads.storages(), storage)
+    {Shrinex.Storage.FileSystem, config} = Map.fetch!(uploads.storages(), storage)
 
     if Id.valid?(id) and allowed?(id, opts[:only]) and
-         File.regular?(UploadKit.Storage.FileSystem.path(config, id)) do
+         File.regular?(Shrinex.Storage.FileSystem.path(config, id)) do
       conn
       |> Plug.Conn.put_resp_content_type(MIME.from_path(id), nil)
-      |> Plug.Conn.send_file(200, UploadKit.Storage.FileSystem.path(config, id))
+      |> Plug.Conn.send_file(200, Shrinex.Storage.FileSystem.path(config, id))
       |> Plug.Conn.halt()
     else
       conn

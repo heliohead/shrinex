@@ -1,4 +1,4 @@
-defmodule UploadKit.Storage.FileSystem do
+defmodule Shrinex.Storage.FileSystem do
   @moduledoc """
   Local directory storage.
 
@@ -6,9 +6,9 @@ defmodule UploadKit.Storage.FileSystem do
   The directory must be a persistent volume in production.
   """
 
-  @behaviour UploadKit.Storage
+  @behaviour Shrinex.Storage
 
-  alias UploadKit.Id
+  alias Shrinex.Id
 
   @impl true
   def upload(config, source, id) do

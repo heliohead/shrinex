@@ -1,4 +1,4 @@
-defmodule UploadKit.Storage do
+defmodule Shrinex.Storage do
   @moduledoc "Shrine storage contract. `config` is the keyword list given in the storage registry."
 
   @callback upload(config :: keyword, source_path :: Path.t(), id :: String.t()) ::
